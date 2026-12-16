@@ -898,6 +898,8 @@ namespace Killcraft
                 i.Body = Profiles.ParseColor(p.Body);
                 i.Lights = Profiles.ParseColor(p.Lights);
                 i.Wings = Profiles.ParseColor(p.Wings);
+                i.Metal = Profiles.ParseColor(p.Metal);
+                i.Shininess = Mathf.Clamp01(p.Shininess);
                 i.Scene = scene;
                 i.StatusAt = Time.unscaledTime;
             }

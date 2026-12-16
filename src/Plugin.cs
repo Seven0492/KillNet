@@ -78,7 +78,8 @@ namespace Killcraft
         internal static ConfigEntry<bool> VoiceProximity;
         internal static ConfigEntry<bool> BootLine;
         internal static ConfigEntry<int> MyColor;
-        internal static ConfigEntry<string> BodyColour, LightsColour, WingsColour;
+        internal static ConfigEntry<string> BodyColour, LightsColour, WingsColour, MetalColour;
+        internal static ConfigEntry<float> BodyShininess;
         internal static ConfigEntry<bool> ReplaysOn;
         internal static ConfigEntry<bool> PartyHudOn, PartyStyleOn;
         internal static ConfigEntry<bool> NameTags;
@@ -210,6 +211,8 @@ namespace Killcraft
             BodyColour = cfg.Bind("Party", "V1Body", "", "Your V1's main colour, as the others see it: a hex colour like 7A3FD1, or empty for V1's own blue.");
             LightsColour = cfg.Bind("Party", "V1Lights", "", "Your V1's lights' colour (hex, or empty for its own yellow).");
             WingsColour = cfg.Bind("Party", "V1Wings", "", "Your V1's wings' glow (hex, or empty for its own orange).");
+            MetalColour = cfg.Bind("Party", "V1Metal", "", "Your V1's metal/chassis colour (hex, or empty for V1's own).");
+            BodyShininess = cfg.Bind("Party", "V1Shininess", 0f, "Metallic shininess on your V1's armour, 0 to 1.");
             ReplaysOn = cfg.Bind("Replays", "Record", true, "Keep a replay of each run (saved at the level's end, or from the REPLAY tab of the panel in the Esc menu).");
             PartyHudOn = cfg.Bind("Party", "PartyHud", true, "In a level: the other party members' cards at the top left (health, checkpoints, skulls, dead, finished).");
             PartyStyleOn = cfg.Bind("Party", "PartyStyleMeter", true,

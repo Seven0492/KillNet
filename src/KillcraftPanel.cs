@@ -994,6 +994,7 @@ namespace Killcraft
             Toggle(list, r, "Third person (F)", () => Plugin.SpectateThirdPerson.Value, v => Plugin.SpectateThirdPerson.Value = v);
             Section(list, "YOUR LOOK", "How the others see your V1.");
             LookPicker(list, r);
+            Slider(list, r, "Armour shininess", 0f, 1f, () => Plugin.BodyShininess.Value, v => Plugin.BodyShininess.Value = v, v => $"{Mathf.RoundToInt(v * 100f)}%");
             Cycle(list, r, "Your colour (name, card)", () => Plugin.MyColor.Value >= 0 && Plugin.MyColor.Value < Profiles.Colors.Length ? Profiles.Colors[Plugin.MyColor.Value].Name : "AUTO",
                 () => Plugin.MyColor.Value = Plugin.MyColor.Value + 1 >= Profiles.Colors.Length ? -1 : Plugin.MyColor.Value + 1);
             Section(list, "YOUR HAT", "On your V1 for the others; for you in third person (F5).");
@@ -1223,18 +1224,21 @@ namespace Killcraft
             Ui.Button(row, button, 15f, click, Control, 5f, 120f, 30f, TextAlignmentOptions.Center, true, 3f);
         }
 
-        // YOUR LOOK: which part (V1, its lights, its wings' glow) on the left, a colour wheel and a
-        // brightness bar for it, and on the right the colour as it is and V1'S OWN. Dragging shows the
-        // colour; letting go puts it on.
-        private static readonly string[] LookParts = { "V1'S COLOUR", "LIGHTS", "WINGS' GLOW" };
+        // YOUR LOOK: which part (V1, its lights, its wings' glow, its metal) on the left, a colour wheel
+        // and a brightness bar for it, and on the right the colour as it is and V1'S OWN. Dragging shows
+        // the colour; letting go puts it on.
+        private static readonly string[] LookParts = { "V1'S COLOUR", "LIGHTS", "WINGS' GLOW", "METAL" };
         // (V1's own colours, shown while a part has none of the player's.)
-        private static readonly Color[] LookOwn = { new Color(0.24f, 0.42f, 1f), new Color(1f, 0.8f, 0.2f), new Color(1f, 0.5f, 0.15f) };
+        private static readonly Color[] LookOwn =
+        {
+            new Color(0.24f, 0.42f, 1f), new Color(1f, 0.8f, 0.2f), new Color(1f, 0.5f, 0.15f), new Color(0.55f, 0.55f, 0.55f),
+        };
         private static int lookPart;
         private static float pickH, pickS, pickV = 1f;
         private static bool picking;
         private static Texture2D brightTex;
 
-        private static string LookGet(int part) => ((part == 0 ? Plugin.BodyColour.Value : part == 1 ? Plugin.LightsColour.Value : Plugin.WingsColour.Value) ?? "").Trim().TrimStart('#').ToUpperInvariant();
+        private static string LookGet(int part) => ((part == 0 ? Plugin.BodyColour.Value : part == 1 ? Plugin.LightsColour.Value : part == 2 ? Plugin.WingsColour.Value : Plugin.MetalColour.Value) ?? "").Trim().TrimStart('#').ToUpperInvariant();
 
         private static void LookSet(int part, string hex)
         {
@@ -1246,9 +1250,13 @@ namespace Killcraft
             {
                 Plugin.LightsColour.Value = hex;
             }
-            else
+            else if (part == 2)
             {
                 Plugin.WingsColour.Value = hex;
+            }
+            else
+            {
+                Plugin.MetalColour.Value = hex;
             }
         }
 
@@ -1261,8 +1269,8 @@ namespace Killcraft
         private static void LookPicker(Transform list, List<Action> refresh)
         {
             RectTransform row = Ui.Row(list, 254f);
-            var parts = new UiButton[3];
-            var chips = new Image[3];
+            var parts = new UiButton[4];
+            var chips = new Image[4];
             UiButton own = null;
             TextMeshProUGUI hexText = null;
             Image preview = null;
@@ -1291,7 +1299,7 @@ namespace Killcraft
             };
             Action show = () =>
             {
-                for (int k = 0; k < 3; k++)
+                for (int k = 0; k < 4; k++)
                 {
                     parts[k].On = k == lookPart;
                     parts[k].Refresh();
@@ -1313,7 +1321,7 @@ namespace Killcraft
             };
 
             // Left: the part being coloured, each with its colour as it is now.
-            for (int k = 0; k < 3; k++)
+            for (int k = 0; k < 4; k++)
             {
                 int part = k;
                 parts[k] = Ui.Button(row, LookParts[k], 16f, () =>
@@ -1321,13 +1329,13 @@ namespace Killcraft
                     lookPart = part;
                     picking = false;
                     show();
-                }, 12f, 8f + k * 54f, 276f, 44f, TextAlignmentOptions.Center, true, 3f);
+                }, 12f, 8f + k * 44f, 276f, 38f, TextAlignmentOptions.Center, true, 3f);
                 parts[k].TextOn = Color.black;
-                Ui.Image(parts[k].transform, Ui.SmallFill, Color.black, 238f, 8f, 30f, 28f);
-                chips[k] = Ui.Image(parts[k].transform, Ui.SmallFill, Color.white, 241f, 11f, 24f, 22f);
+                Ui.Image(parts[k].transform, Ui.SmallFill, Color.black, 238f, 5f, 30f, 28f);
+                chips[k] = Ui.Image(parts[k].transform, Ui.SmallFill, Color.white, 241f, 8f, 24f, 22f);
             }
             TextMeshProUGUI hint = Ui.Text(row, "Drag round the wheel for the colour, the bar for how bright. It goes on when you let go.",
-                14f, Ui.Grey, TextAlignmentOptions.TopLeft, 12f, 172f, 276f, 72f);
+                14f, Ui.Grey, TextAlignmentOptions.TopLeft, 12f, 186f, 276f, 60f);
             hint.enableWordWrapping = true;
 
             // The wheel (a dark disc behind it), the chosen point on it.
