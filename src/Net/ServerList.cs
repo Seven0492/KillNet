@@ -174,6 +174,7 @@ namespace Killcraft
                 CodeFound();
                 Joining();
                 Rejoin.Frame();
+                SteamPresence.Frame();
             }
             catch (Exception e)
             {

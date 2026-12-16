@@ -245,6 +245,7 @@ namespace Killcraft
                 v => Plugin.PingKey.Value = PingKeys[Mathf.Clamp(v, 0, PingKeys.Length - 1)]);
             Toggle(party, "A speaker over whoever's talking", Plugin.TalkIcons);
             Toggle(party, "Party style meter in co-op (in place of ULTRAKILL's)", Plugin.PartyStyleOn);
+            Toggle(party, "Steam Rich Presence (level and party size)", Plugin.SteamRichPresence);
 
             SettingsCategory dying = Category("Dying in a party", "While someone else in the party is still alive in the level.");
             cats.Add(dying);

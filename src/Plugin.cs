@@ -89,6 +89,7 @@ namespace Killcraft
         internal static ConfigEntry<float> BossHealthPerPlayer, EnemyHealthPerPlayer;
         internal static ConfigEntry<int> PartyMode, Hat;
         internal static ConfigEntry<bool> LevelVote, Scoreboard, Pings, TalkIcons, VersusScore, VersusLayer;
+        internal static ConfigEntry<bool> SteamRichPresence;
         internal static ConfigEntry<string> PingKey, ScoreboardKey;
         internal static ConfigEntry<bool> SpectateOnDeath, Revive, SpectateThirdPerson;
         internal static ConfigEntry<float> ReviveSeconds;
@@ -245,6 +246,8 @@ namespace Killcraft
             PingKey = cfg.Bind("Party", "PingKey", "Mouse3",
                 "Marks what you look at (an enemy, or the spot) for the others: Mouse3 is the wheel's button; or Mouse4 / Mouse5, or a key name (G, ...).");
             TalkIcons = cfg.Bind("Party", "TalkingIcons", true, "A speaker over whoever's talking on voice chat, and on their card.");
+            SteamRichPresence = cfg.Bind("Party", "SteamRichPresence", true,
+                "Show your current level and party size in Steam Friends Rich Presence (disabled for private lobbies).");
             Hat = cfg.Bind("Party", "Hat", 0, "What your V1 wears, as the others (and you, in third person) see it: 0 none, 1 halo, 2 horns, 3 crown, " +
                 "4 party hat, 5 antenna, 6 top hat, 7 visor.");
             SpectateOnDeath = cfg.Bind("Multiplayer", "SpectateOnDeath", true,

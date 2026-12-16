@@ -1122,6 +1122,7 @@ namespace Killcraft
             Toggle(list, r, "Rejoin by itself after a drop or a crash", () => Plugin.AutoRejoin.Value, v => Plugin.AutoRejoin.Value = v);
             Toggle(list, r, "Back on solid ground if you fall out", () => Plugin.OutOfMapRescue.Value, v => Plugin.OutOfMapRescue.Value = v);
             Toggle(list, r, "Voices from their V1", () => Plugin.VoiceProximity.Value, v => Plugin.VoiceProximity.Value = v);
+            Toggle(list, r, "Steam Rich Presence (level and party size)", () => Plugin.SteamRichPresence.Value, v => Plugin.SteamRichPresence.Value = v);
             Section(list, "DYING IN A PARTY", "While someone else in the party is still alive in the level.");
             Toggle(list, r, "Spectate them until a checkpoint", () => Plugin.SpectateOnDeath.Value, v => Plugin.SpectateOnDeath.Value = v);
             Toggle(list, r, "Teammates can revive you", () => Plugin.Revive.Value, v => Plugin.Revive.Value = v);
