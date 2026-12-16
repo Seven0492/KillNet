@@ -58,6 +58,10 @@ namespace Killcraft
             int me = Room.MyId;
             string name = me != 0 ? Profiles.Colored(me) : $"<color=#{Ui.Hex(Profiles.Mine.Color)}>{Typing.Escape(Profiles.Mine.SteamName)}</color>";
             Add($"{name}: {Typing.Escape(text)}", Kind.Chat);
+            if (Plugin.ChatTts.Value >= 2)
+            {
+                Voice.SpeakTts(me != 0 ? me : 1, text, true);
+            }
             Plugin.Log.LogInfo($"chat: {text}");
         }
 
@@ -296,6 +300,10 @@ namespace Killcraft
                 text = text.Substring(0, 200);
             }
             Add($"{Profiles.Colored(from)}: {Typing.Escape(text)}", Kind.Chat);
+            if (Plugin.ChatTts.Value >= 1)
+            {
+                Voice.SpeakTts(from, text, false);
+            }
             Plugin.Log.LogInfo($"chat: {Profiles.NameOf(from)}: {text}");
         }
 

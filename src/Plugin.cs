@@ -72,7 +72,7 @@ namespace Killcraft
         internal static ConfigEntry<int> PartyMax;
         internal static ConfigEntry<bool> PartyCheats, AutoRejoin, PartyOpen;
         internal static ConfigEntry<bool> AskMode;
-        internal static ConfigEntry<int> VoiceMode;
+        internal static ConfigEntry<int> VoiceMode, ChatTts;
         internal static ConfigEntry<string> VoiceKey;
         internal static ConfigEntry<float> VoiceVolume;
         internal static ConfigEntry<bool> VoiceProximity;
@@ -200,12 +200,14 @@ namespace Killcraft
                 "Set by KillNet while you're in a party (cleared when you leave it or quit): still set at the next start means ULTRAKILL crashed in one.");
             UnityEngine.Application.quitting += () => PartyOpen.Value = false;
             VoiceMode = cfg.Bind("Voice", "Mode", 1,
-                "Voice chat with the others in your world (through Steam: its microphone and levels): 0 off, 1 push to talk (VoiceKey), 2 open microphone.");
+                "Voice chat with the others in your world (through Steam: its microphone and levels): 0 off, 1 push to talk (VoiceKey), 2 open microphone, 3 toggle to talk (VoiceKey).");
             VoiceKey = cfg.Bind("Voice", "PushToTalkKey", "V",
-                "Hold to talk (push to talk). A Unity Input System key name (V, B, T, CapsLock, LeftAlt, ...) or Mouse4 / Mouse5.");
+                "Hold (or press in toggle mode) to talk. A Unity Input System key name (V, B, T, CapsLock, LeftAlt, ...) or Mouse4 / Mouse5.");
             VoiceVolume = cfg.Bind("Voice", "Volume", 1f, "How loud the others' voices are, 0 to 3.");
             VoiceProximity = cfg.Bind("Voice", "FromTheirV1", true,
                 "In the same level, a player's voice comes from where their V1 is (quieter far away). Off: everyone's heard the same everywhere.");
+            ChatTts = cfg.Bind("Voice", "ChatTts", 0,
+                "Optional robotic V1-style TTS fallback for party chat messages (spatialized from each player's V1): 0 off, 1 others' messages, 2 everyone's messages.");
             BootLine = cfg.Bind("General", "BootScreenLine", true, "KILLCRAFT ... in ULTRAKILL's start-up check (the intro).");
             MyColor = cfg.Bind("Party", "MyColor", -1,
                 "Your colour in the party (your name, your card): -1 one picked for you, 0 red, 1 orange, 2 yellow, 3 green, 4 cyan, 5 blue, 6 purple, 7 pink, 8 white.");
