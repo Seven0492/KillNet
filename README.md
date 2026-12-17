@@ -54,7 +54,9 @@ Since 2.0.2 KillNet's own download is **Steam only**: none of Killcraft's Minecr
 > - Under `[Logging.Console]`, keep `Enabled = false`.
 > - Under `[Logging.Disk]`, set `LogLevels = Fatal, Error, Warning, Message` to drop verbose `Info` log spam while keeping warnings and errors in `BepInEx/LogOutput.log`.
 
-Everyone in a party needs the same KillNet / Killcraft version.
+Everyone in a party needs the same transport. Use SDR builds of KillNet or Killcraft throughout the party. Older builds using legacy Steam P2P cannot join these lobbies.
+
+**Polarite users** — Enable one multiplayer mod per BepInEx profile. If BepInEx discovers Polarite or its test build Testrite alongside KillNet, it logs an incompatibility warning and skips KillNet before it can handle Steam invites or patch the game. To play KillNet, disable Polarite/Testrite in that profile and restart the game, or use separate profiles. Neither mod's files are changed.
 
 ## Settings
 

@@ -333,6 +333,12 @@ namespace Killcraft
             Version++;
         }
 
+        public static void ResetRoster()
+        {
+            known.Clear();
+            lastHost = -1;
+        }
+
         // Each frame: who's come and gone (the party's members), who's the host.
         public static void Frame()
         {

@@ -21,7 +21,7 @@ namespace Killcraft
     {
         // (Steam SDR virtual port: Killcraft's own, out of the way of ULTRAKILL's and other mods'.)
         private const int VirtualPort = 41;
-        private const int MaxFrame = 30000;
+        private const int MaxFrame = KillNet.MaxFrame;
         public const byte KickedMessage = 103;
 
         private sealed class Member
@@ -71,11 +71,17 @@ namespace Killcraft
                     return;
                 }
                 ulong steam = info.Identity.SteamId.Value;
-                if (peerConns.TryGetValue(steam, out Connection prev) && prev != connection)
+                if (!InLobby || !IAmOwner || kicked.Contains(steam) || !IsInLobby(steam))
+                {
+                    try { connection.Close(); } catch { }
+                    return;
+                }
+                bool replacing = peerConns.TryGetValue(steam, out Connection prev) && prev != connection;
+                peerConns[steam] = connection;
+                if (replacing)
                 {
                     try { prev.Close(); } catch { }
                 }
-                peerConns[steam] = connection;
                 MemberOf(steam);
                 roomsChanged = true;
                 Plugin.Log.LogInfo($"KillNet: {NameOf(steam)} connected via Steam SDR relay");
@@ -89,10 +95,12 @@ namespace Killcraft
                     return;
                 }
                 ulong steam = info.Identity.SteamId.Value;
-                if (peerConns.TryGetValue(steam, out Connection cur) && cur == connection)
+                // A reconnect can replace the connection before its old close callback arrives.
+                if (!peerConns.TryGetValue(steam, out Connection cur) || cur != connection)
                 {
-                    peerConns.Remove(steam);
+                    return;
                 }
+                peerConns.Remove(steam);
                 if (members.Remove(steam))
                 {
                     roomsChanged = true;
@@ -102,7 +110,8 @@ namespace Killcraft
 
             public void OnMessage(Connection connection, NetIdentity identity, IntPtr data, int size, long messageNum, long recvTime, int channel)
             {
-                if (this != hostHandler || size < 2 || size > MaxFrame || data == IntPtr.Zero)
+                if (this != hostHandler || size < 2 || size > MaxFrame || data == IntPtr.Zero
+                    || !peerConns.TryGetValue(identity.SteamId.Value, out Connection current) || current != connection)
                 {
                     return;
                 }
@@ -148,7 +157,8 @@ namespace Killcraft
 
             public void OnMessage(IntPtr data, int size, long messageNum, long recvTime, int channel)
             {
-                if (this != clientHandler || size < 6 || size > MaxFrame || data == IntPtr.Zero)
+                // Forwarded messages have the sender ID in addition to KillNet's frame.
+                if (this != clientHandler || size < 6 || size > MaxFrame + sizeof(int) || data == IntPtr.Zero)
                 {
                     return;
                 }
@@ -326,9 +336,9 @@ namespace Killcraft
             {
                 Plugin.Log.LogWarning($"KillNet: couldn't start Steam SDR relay access ({e.Message})");
             }
-            SteamMatchmaking.OnLobbyMemberJoined += (l, f) => roomsChanged = true;
-            SteamMatchmaking.OnLobbyMemberLeave += (l, f) => Gone(f.Id.Value);
-            SteamMatchmaking.OnLobbyMemberDisconnected += (l, f) => Gone(f.Id.Value);
+            SteamMatchmaking.OnLobbyMemberJoined += (l, f) => MembershipChanged(l, f, true);
+            SteamMatchmaking.OnLobbyMemberLeave += (l, f) => MembershipChanged(l, f, false);
+            SteamMatchmaking.OnLobbyMemberDisconnected += (l, f) => MembershipChanged(l, f, false);
             Application.quitting += Shutdown;
         }
 
@@ -421,10 +431,20 @@ namespace Killcraft
             }
         }
 
-        private static void Gone(ulong steam)
+        private static void MembershipChanged(Lobby lobby, Friend friend, bool joined)
         {
-            members.Remove(steam);
+            if (ServerList.Party?.Id.Value != lobby.Id.Value)
+            {
+                return;
+            }
+            lobbyReadAt = -100f;
             roomsChanged = true;
+            if (joined)
+            {
+                return;
+            }
+            ulong steam = friend.Id.Value;
+            members.Remove(steam);
             if (peerConns.TryGetValue(steam, out Connection c))
             {
                 peerConns.Remove(steam);
@@ -485,6 +505,8 @@ namespace Killcraft
             roomsChanged = true;
             routedFor = 0;
             OwnerHeardAt = Time.unscaledTime;
+            KillNet.ClearPartyInbox();
+            Party.ResetLobby();
         }
 
         // ---- sending ----

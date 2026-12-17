@@ -5,7 +5,7 @@ KillNet is the multiplayer layer of Killcraft. It shares the same C# codebase (`
 ## Networking Topology
 
 ### 1. Discovery & Lobbies (`src/Net/ServerList.cs`)
-- Parties are **Steam Lobbies** created via Facepunch.Steamworks (`SteamMatchmaking.CreateLobbyAsync`), tagged with metadata keys (`killcraft = "4"`, `title`, `max`, `cheats`, `listed`, `code`, `name`, `level`, `players`, `pvp`, `mc`, `link`).
+- Parties are **Steam Lobbies** created via Facepunch.Steamworks (`SteamMatchmaking.CreateLobbyAsync`), tagged with metadata keys (`killcraft = "5"`, `title`, `max`, `cheats`, `listed`, `code`, `name`, `level`, `players`, `pvp`, `mc`, `link`). Version 5 uses SDR. Version 4 peers use an incompatible legacy Steam transport.
 - Lobby privacy (`Plugin.ListWorld`): `0` invisible/private (joinable via 8-char `code` or invite), `1` Steam friends, `2` public server list.
 - `Rejoin.cs` monitors lobby membership and `SteamNet.OwnerHeardAt` / `SteamNet.ConnectionFailed` to automatically rejoin after transient drops or crashes (`InPartyNow` flag).
 - `SteamPresence.cs` postfixes `SteamController.FetchSceneActivity` and watches party state in `ServerList.Frame()` to publish `steam_player_group`, `steam_player_group_size`, and level + slot count to Steam Friends Rich Presence (disabled for private lobbies).
@@ -62,12 +62,12 @@ KillNet is the multiplayer layer of Killcraft. It shares the same C# codebase (`
 | `25` | `Pvp.ShotParriedMessage` | `ToRoom` | PvP parried shot sync |
 | `30` | `Voice.VoiceMessage` | `ToEveryone` | Compressed Steam Voice audio frame |
 | `31` | `Profiles.ProfileMessage` | `ToEveryone` | Steam ID, name, color, V1 body/lights/wings/metal/shininess, gun paints, code, hat |
-| `32` | `Profiles.StatusMessage` | `ToEveryone` | State (menu/playing/dead/done), HP, flags (skull/water/paused/spectating), scene, rank, difficulty |
+| `32` | `Profiles.StatusMessage` | `ToEveryone` | State, HP, flags, scene, seconds, rank, difficulty, optional Int32 death ID |
 | `33` | `PartyChat.ChatMessage` | `ToEveryone` | Text chat line |
 | `34` | `Profiles.PingMessage` | `ToEveryone` | Latency probe timestamp |
 | `35` | `Profiles.PongMessage` | `ToPlayer` | Latency probe echo |
-| `36` | `Spectate.CheckpointMessage` | `ToRoom` | Checkpoint reached notification (respawns spectating teammates) |
-| `37` | `Spectate.ReviveMessage` | `ToPlayer` / `ToRoom` | Teammate revive progress & completion |
+| `36` | `Spectate.CheckpointMessage` | `ToEveryone` | Checkpoint reached notification (respawns downed teammates in the same scene) |
+| `37` | `Spectate.ReviveMessage` | `ToPlayer` | Float progress, optionally followed by the target's Int32 death ID and a confirmation boolean. Only the target confirms a successful revive. Peers without a death ID use the original progress-only semantics. |
 | `38` | `Spectate.LetInMessage` | `ToRoom` | Locked arena entry helper sync |
 | `39` | `PvpSetting.Message` | `ToEveryone` | Host PvP toggle & damage multiplier broadcast |
 | `40` | `ReplayPlayer.ControlMessage` | `ToEveryone` | Party replay playback play/pause/seek control |
