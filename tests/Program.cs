@@ -1,4 +1,5 @@
 using Killcraft;
+using KillNetSelector;
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
 
@@ -82,8 +83,34 @@ static void PluginMetadata(string path)
     Console.WriteLine($"Verified BepInEx metadata in {path}");
 }
 
+static void StartupChoice()
+{
+    const string k = Selection.KillNet, p = Selection.Polarite, t = Selection.Testrite;
+    foreach (string[] detected in new[] { new[] { k }, new[] { p }, new[] { k, p },
+        new[] { t, k }, new[] { p, t, k }, new[] { p, k, k } })
+    {
+        bool conflict = detected.Contains(k) && (detected.Contains(p) || detected.Contains(t));
+        foreach (string choice in detected.Distinct().Append(null))
+        {
+            var files = detected.Select(id => new List<string> { id, "unrelated" }).ToList();
+            int prompts = 0;
+            Selection.Choose(files, id => id, options =>
+            {
+                prompts++;
+                Check(options.Length == detected.Distinct().Count() && options.All(detected.Contains), "Only detected choices");
+                return choice;
+            });
+            Check(prompts == (conflict ? 1 : 0), "Prompt once only on conflict");
+            Check(files.All(f => f.Contains("unrelated")), "Other plugins in the same assembly survive");
+            var left = files.SelectMany(f => f).Where(id => id != "unrelated");
+            Check(left.SequenceEqual(detected.Where(id => !conflict || id == choice)), "Exclusive startup selection");
+        }
+    }
+}
+
+StartupChoice();
 Microphone();
 ReplayChunks();
 Revives();
-Console.WriteLine("Microphone, replay transfer and revive checks passed.");
+Console.WriteLine("Startup choice, microphone, replay transfer and revive checks passed.");
 foreach (string path in args) PluginMetadata(path);

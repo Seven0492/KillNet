@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 namespace Killcraft
 {
     [BepInPlugin("dev.killcraft", "Killcraft", "2.0.3")]
-    // Both stacks handle Steam invites and patch scene loading. Let BepInEx decide before Awake.
+    // Fail-safe for incomplete installs. With the selector present, only the chosen mod reaches this check.
     [BepInIncompatibility("com.d1g1tal.polarite")]
     [BepInIncompatibility("com.d1g1tal.testrite")]
     public sealed class Plugin : BaseUnityPlugin

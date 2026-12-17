@@ -14,12 +14,17 @@
     <GameDir Condition="'$(GameDir)' == '' And Exists('D:\SteamLibrary\steamapps\common\ULTRAKILL')">D:\SteamLibrary\steamapps\common\ULTRAKILL</GameDir>
     <GameDir Condition="'$(GameDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\ULTRAKILL</GameDir>
     <Managed>$(GameDir)\ULTRAKILL_Data\Managed</Managed>
-    <PluginDir>$(GameDir)\BepInEx\plugins\Killcraft</PluginDir>
+    <!-- A custom PluginDir must never cause a second, unexpected install in the live game. -->
+    <PatcherDir Condition="'$(PatcherDir)' == '' And '$(PluginDir)' == ''">$(GameDir)\BepInEx\patchers</PatcherDir>
+    <PluginDir Condition="'$(PluginDir)' == ''">$(GameDir)\BepInEx\plugins\Killcraft</PluginDir>
+    <PatcherDir Condition="'$(PatcherDir)' == ''">$(PluginDir)\patchers</PatcherDir>
   </PropertyGroup>
 
   <ItemGroup>
     <!-- The launcher and the Minecraft mod are their own projects in this repo. -->
-    <Compile Remove="launcher/**;mcmod/**;design/**;tests/**" />
+    <Compile Remove="launcher/**;mcmod/**;design/**;tests/**;selector/**" />
+    <ProjectReference Include="selector/KillNet.Selector.csproj" ReferenceOutputAssembly="false"
+                      OutputItemType="SelectorAssembly" AdditionalProperties="GameDir=$(GameDir)" />
     <None Remove="launcher/**;mcmod/**;design/**" />
   </ItemGroup>
 
@@ -74,6 +79,8 @@
   </ItemGroup>
 
   <Target Name="Deploy" AfterTargets="Build">
+    <Error Condition="'@(SelectorAssembly)' == ''" Text="KillNet startup selector was not built." />
+    <Copy SourceFiles="@(SelectorAssembly)" DestinationFolder="$(PatcherDir)" />
     <MakeDir Directories="$(PluginDir)" />
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PluginDir)" />
     <Copy SourceFiles="second-player.bat" DestinationFolder="$(PluginDir)" Condition="'$(KillNetOnly)' != 'true'" />
