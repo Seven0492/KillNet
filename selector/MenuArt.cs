@@ -63,8 +63,8 @@ namespace KillNetSelector
             g.Clear(Color.Black);
             using var red = new Pen(Red, 1.5f);
             g.DrawRectangle(red, 1, 1, width - 2, height - 2);
-            g.DrawLine(red, 20, 17, 89, 17);
-            g.DrawLine(red, width - 89, 17, width - 20, 17);
+            g.DrawLine(red, 20, 17, 77, 17);
+            g.DrawLine(red, width - 77, 17, width - 20, 17);
             Label(g, french ? "/// MULTIJOUEUR ///" : "/// MULTIPLAYER ///", Red, 11, width, 17);
             Label(g, french ? "CHOISIS UN MOD" : "CHOOSE ONE MOD", Color.White, 23, width, 39);
             Label(g, french ? "Ces mods sont incompatibles." : "These mods are mutually exclusive.", Color.White, 10, width, 60);

@@ -19,13 +19,15 @@ KillNet targets `netstandard2.1` and references ULTRAKILL's managed assemblies p
    ```bash
    dotnet build -c Release -p:KillNetOnly=true -p:GameDir="/path/to/ULTRAKILL"
    ```
-   Outputs `bin/Release/killnet/KillNet.dll` and deploys to `$(PluginDir)` (override `-p:PluginDir="/tmp/out"` if you do not want builds touching your live game folder).
+   Outputs `bin/Release/killnet/netstandard2.1/KillNet.dll`. Use `-p:PluginDir="/tmp/out"` to stage the plugin and selector outside your game.
 
 2. **Full Killcraft build** — includes all Killcraft/Minecraft integration files and `second-player.bat`:
    ```bash
    dotnet build -c Release -p:GameDir="/path/to/ULTRAKILL"
    ```
    Outputs `bin/Release/netstandard2.1/Killcraft.dll`.
+
+Both builds deploy `KillNet.Selector.dll` to `BepInEx/patchers/` when the plugin target is `BepInEx/plugins/<mod>/`. Other staging directories use `$(PluginDir)/patchers/`. Override with `-p:PatcherDir=...` for custom profiles. Include `patchers/KillNet.Selector.dll` at the root of the release zip alongside the existing `KillNet/` (manual) or `Killcraft/` (launcher) folder.
 
 **Verify both targets compile before opening a PR.** Adding or changing a shared symbol without updating `src/KillNetOnly.cs` (or gating Minecraft-only references behind `#if !KILLNET_ONLY`) can leave one of the two builds broken.
 
@@ -47,7 +49,7 @@ To also verify the BepInEx incompatibility declarations in both Release builds, 
 dotnet run --project tests -- bin/Release/killnet/netstandard2.1/KillNet.dll bin/Release/netstandard2.1/Killcraft.dll
 ```
 
-For an in-game compatibility check, use separate test profiles. KillNet should load by itself. With Polarite or Testrite enabled alongside it, BepInEx should log the incompatibility and skip KillNet before it registers any hooks. Disable the other multiplayer mod and restart to restore KillNet.
+For a game check, launch with KillNet alone (no prompt), then add Polarite or Testrite. Choose each option on separate launches and verify only the selected mod loads in `BepInEx/LogOutput.log`. Test Tab, Enter and Esc. Repeat with a warm plugin cache and verify unrelated mods still load. Removing the selector should restore BepInEx's incompatibility warning and skip KillNet.
 
 For a lobby switch, join another party during an open vote. Check that the old peers, rules and level picks disappear immediately. A host handoff within the same party should preserve the rules.
 

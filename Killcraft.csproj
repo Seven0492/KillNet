@@ -15,8 +15,9 @@
     <GameDir Condition="'$(GameDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\ULTRAKILL</GameDir>
     <Managed>$(GameDir)\ULTRAKILL_Data\Managed</Managed>
     <!-- A custom PluginDir must never cause a second, unexpected install in the live game. -->
-    <PatcherDir Condition="'$(PatcherDir)' == '' And '$(PluginDir)' == ''">$(GameDir)\BepInEx\patchers</PatcherDir>
     <PluginDir Condition="'$(PluginDir)' == ''">$(GameDir)\BepInEx\plugins\Killcraft</PluginDir>
+    <PluginParent>$([MSBuild]::NormalizePath('$(PluginDir)', '..'))</PluginParent>
+    <PatcherDir Condition="'$(PatcherDir)' == '' And '$([System.IO.Path]::GetFileName($(PluginParent)))' == 'plugins'">$([MSBuild]::NormalizePath('$(PluginParent)', '..', 'patchers'))</PatcherDir>
     <PatcherDir Condition="'$(PatcherDir)' == ''">$(PluginDir)\patchers</PatcherDir>
   </PropertyGroup>
 

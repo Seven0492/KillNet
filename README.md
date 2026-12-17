@@ -32,7 +32,7 @@ Since 2.0.2 KillNet's own download is **Steam only**: none of Killcraft's Minecr
 **By hand (Windows):**
 
 1. Install **BepInEx 5** into ULTRAKILL: [BepInEx releases](https://github.com/BepInEx/BepInEx/releases) (`BepInEx_win_x64_5.4.x.zip`), unzipped into the ULTRAKILL folder. Start the game once.
-2. Download `KillNet-<version>.zip` from **Releases** and unzip it into `ULTRAKILL\BepInEx\plugins\`, so you have `ULTRAKILL\BepInEx\plugins\KillNet\KillNet.dll`. (The settings file is still named after Killcraft.) Updating from 2.0.1 or older: delete `BepInEx\plugins\Killcraft\Killcraft.dll`, but keep the `replays` folder next to it.
+2. Copy the `KillNet` folder from `KillNet-<version>.zip` into `ULTRAKILL\BepInEx\plugins\`. Copy the archive's `patchers` folder into `ULTRAKILL\BepInEx\` so the selector is at `BepInEx\patchers\KillNet.Selector.dll`. Older releases lack the selector. Updating from 2.0.1 or older: delete `BepInEx\plugins\Killcraft\Killcraft.dll`, but keep the `replays` folder next to it.
 3. Start ULTRAKILL and press **PARTY** in the main menu.
 
 **Linux / SteamOS / Proton (manual install):**
@@ -41,7 +41,7 @@ Since 2.0.2 KillNet's own download is **Steam only**: none of Killcraft's Minecr
 
 1. Open your ULTRAKILL folder (typically `~/.local/share/Steam/steamapps/common/ULTRAKILL/`).
 2. Download **BepInEx 5** (`BepInEx_win_x64_5.4.x.zip` — the Windows x64 build, since ULTRAKILL runs under Proton) from [BepInEx releases](https://github.com/BepInEx/BepInEx/releases) and extract it into the ULTRAKILL folder (`winhttp.dll` and `BepInEx/` sit next to `ULTRAKILL.exe`).
-3. Download `KillNet-<version>.zip` from **Releases** and extract it into `ULTRAKILL/BepInEx/plugins/`, so `ULTRAKILL/BepInEx/plugins/KillNet/KillNet.dll` exists.
+3. Copy `KillNet/` from the release zip into `ULTRAKILL/BepInEx/plugins/`. Copy `patchers/KillNet.Selector.dll` into `ULTRAKILL/BepInEx/patchers/` if included.
 4. In Steam, open **ULTRAKILL → Properties → General → Launch Options** and set:
    ```
    WINEDLLOVERRIDES="winhttp=n,b" %command%
@@ -56,7 +56,9 @@ Since 2.0.2 KillNet's own download is **Steam only**: none of Killcraft's Minecr
 
 Everyone in a party needs the same transport. Use SDR builds of KillNet or Killcraft throughout the party. Older builds using legacy Steam P2P cannot join these lobbies.
 
-**Polarite users** — Enable one multiplayer mod per BepInEx profile. If BepInEx discovers Polarite or its test build Testrite alongside KillNet, it logs an incompatibility warning and skips KillNet before it can handle Steam invites or patch the game. To play KillNet, disable Polarite/Testrite in that profile and restart the game, or use separate profiles. Neither mod's files are changed.
+**KillNet and Polarite are mutually exclusive.** If both are installed in the same profile, choose one at startup with a click or Tab and Enter. Testrite appears if installed alongside KillNet. Press Esc or close the window to play without any of these mods. Your choice lasts until you quit the game. No files are moved or disabled.
+
+If there is no prompt, check that `KillNet.Selector.dll` is in the active profile's `BepInEx/patchers/` folder, outside `plugins/`. Without the selector, BepInEx skips this build of KillNet when it finds Polarite or Testrite.
 
 ## Settings
 
