@@ -37,11 +37,16 @@ namespace KillNetSelector
                     {
                         case WM_SETCURSOR:
                             // Native buttons forward this to their parent. Keep hover and Enter in sync.
-                            if ((lParam.ToInt64() >> 16) == WM_MOUSEMOVE && wParam != window)
+                            if (wParam != window && GetActiveWindow() == window)
                             {
                                 int control = GetDlgCtrlID(wParam);
-                                if ((control == 2 || control >= FirstButton && control < FirstButton + names.Length)
-                                    && GetFocus() != wParam) SetFocus(wParam);
+                                if (control == 2 || control >= FirstButton && control < FirstButton + names.Length)
+                                {
+                                    if ((lParam.ToInt64() >> 16) == WM_MOUSEMOVE && GetFocus() != wParam)
+                                        SetFocus(wParam);
+                                    SetCursor(LoadCursorW(IntPtr.Zero, new IntPtr(32649))); // IDC_HAND
+                                    return new IntPtr(1);
+                                }
                             }
                             return IntPtr.Zero;
                         case WM_ERASEBKGND:
@@ -140,6 +145,8 @@ namespace KillNetSelector
         [DllImport("user32.dll")] private static extern IntPtr GetActiveWindow();
         [DllImport("user32.dll")] private static extern IntPtr GetFocus();
         [DllImport("user32.dll")] private static extern IntPtr SetFocus(IntPtr window);
+        [DllImport("user32.dll")] private static extern IntPtr SetCursor(IntPtr cursor);
+        [DllImport("user32.dll", ExactSpelling = true)] private static extern IntPtr LoadCursorW(IntPtr instance, IntPtr resource);
         [DllImport("user32.dll")] private static extern int GetDlgCtrlID(IntPtr window);
     }
 }

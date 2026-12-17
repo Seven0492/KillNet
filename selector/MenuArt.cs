@@ -130,8 +130,8 @@ namespace KillNetSelector
             if (name == null)
             {
                 g.ScaleTransform((float)w / SkipWidth, (float)h / SkipHeight);
-                Color color = pressed ? Red : focused ? Color.White : Color.Silver;
-                if (focused) g.FillRectangle(Brushes.DarkRed, 0, 0, SkipWidth, SkipHeight);
+                Color color = pressed ? Color.Black : focused ? Color.White : Color.Silver;
+                if (pressed || focused) g.Clear(pressed ? Color.White : Color.DarkRed);
                 Key(g, text.Escape, 6, SkipHeight / 2, 36, color);
                 Label(g, text.Skip, color, 9, 48, SkipHeight / 2, SkipWidth - 50);
                 return;

@@ -56,7 +56,7 @@ Since 2.0.2 KillNet's own download is **Steam only**: none of Killcraft's Minecr
 
 Everyone in a party needs the same transport. Use SDR builds of KillNet or Killcraft throughout the party. Older builds using legacy Steam P2P cannot join these lobbies.
 
-**KillNet and Polarite are mutually exclusive.** If both are installed in the same profile, choose one at startup with a click or Tab and Enter. Testrite appears if installed alongside KillNet. Press Esc or close the window to play without any of these mods. Your choice lasts until you quit the game. No files are moved or disabled.
+**KillNet and Polarite are mutually exclusive.** If both are installed in the same profile, choose one at startup with a click or Tab and Enter. Testrite appears if installed alongside KillNet. Click **PLAY WITHOUT THESE MODS**, press Esc or close the window to skip them all. Your choice lasts until you quit the game. No files are moved or disabled.
 
 The startup menu defaults to English. It automatically switches to French for any French display language, including Canadian French. Under Proton it uses the display language reported by Wine.
 

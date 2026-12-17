@@ -49,7 +49,7 @@ To also verify the BepInEx incompatibility declarations in both Release builds, 
 dotnet run --project tests -- bin/Release/killnet/netstandard2.1/KillNet.dll bin/Release/netstandard2.1/Killcraft.dll
 ```
 
-For a game check, launch with KillNet alone (no prompt), then add Polarite or Testrite. Choose each option on separate launches and verify only the selected mod loads in `BepInEx/LogOutput.log`. Test Tab, Enter and Esc. Repeat with a warm plugin cache and verify unrelated mods still load. Removing the selector should restore BepInEx's incompatibility warning and skip KillNet.
+For a game check, launch with KillNet alone (no prompt), then add Polarite or Testrite. Choose each option on separate launches and verify only the selected mod loads in `BepInEx/LogOutput.log`. Check that hovering a row moves the highlight and Enter confirms that row. Tab through every choice, including **PLAY WITHOUT THESE MODS**. Check that clicking it and pressing Esc both skip all listed mods. Repeat with a warm plugin cache and verify unrelated mods still load. Removing the selector should restore BepInEx's incompatibility warning and skip KillNet.
 
 For a lobby switch, join another party during an open vote. Check that the old peers, rules and level picks disappear immediately. A host handoff within the same party should preserve the rules.
 
