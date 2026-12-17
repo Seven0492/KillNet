@@ -1,6 +1,5 @@
 using System;
 using System.ComponentModel;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
@@ -19,12 +18,12 @@ namespace KillNetSelector
 
         internal static string Show(string[] options)
         {
-            bool french = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fr";
+            var text = MenuText.ForSystem();
             string[] names = options.Select(id => id == Selection.KillNet ? "KILLNET" :
                 id == Selection.Polarite ? "POLARITE" : "TESTRITE").ToArray();
             int height = ButtonTop + names.Length * ButtonStep + 24;
-            byte[] template = Template(names, height, french);
-            using var art = new MenuArt(french);
+            byte[] template = Template(names, height, text);
+            using var art = new MenuArt(text);
             Exception failure = null;
 
             IntPtr Handle(IntPtr window, int message, IntPtr wParam, IntPtr lParam)
@@ -72,7 +71,7 @@ namespace KillNetSelector
         }
 
         // DLGTEMPLATE, in dialog units. The system scales the controls with the dialog font.
-        private static byte[] Template(string[] names, int height, bool french)
+        private static byte[] Template(string[] names, int height, MenuText text)
         {
             using var stream = new MemoryStream();
             using var w = new BinaryWriter(stream, Encoding.Unicode);
@@ -87,7 +86,7 @@ namespace KillNetSelector
             w.Write((ushort)names.Length);
             Box(0, 0, Width, height);
             w.Write(0u); // no menu, default dialog class
-            Text(french ? "ULTRAKILL — Choix du mod multijoueur" : "ULTRAKILL — Multiplayer mod selection");
+            Text(text.Caption);
             w.Write((ushort)9);
             Text("Segoe UI");
             for (int i = 0; i < names.Length; i++)

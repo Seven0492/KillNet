@@ -1,0 +1,55 @@
+using System;
+using System.Runtime.InteropServices;
+
+namespace KillNetSelector
+{
+    internal sealed class MenuText
+    {
+        internal string Caption { get; private set; }
+        internal string Header { get; private set; }
+        internal string Title { get; private set; }
+        internal string Warning { get; private set; }
+        internal string Session { get; private set; }
+        internal string Escape { get; private set; }
+
+        private MenuText() { }
+
+        private static readonly MenuText English = new MenuText
+        {
+            Caption = "ULTRAKILL — Multiplayer mod selection",
+            Header = "/// MULTIPLAYER ///",
+            Title = "CHOOSE ONE MOD",
+            Warning = "These mods are mutually exclusive.",
+            Session = "Only one can run this session.",
+            Escape = "[ESC]  PLAY WITHOUT THESE MODS"
+        };
+
+        private static readonly MenuText French = new MenuText
+        {
+            Caption = "ULTRAKILL — Choix du mod multijoueur",
+            Header = "/// MULTIJOUEUR ///",
+            Title = "CHOISIS UN MOD",
+            Warning = "Ces mods sont incompatibles.",
+            Session = "Un seul sera actif pour cette partie.",
+            Escape = "[ÉCHAP]  JOUER SANS CES MODS"
+        };
+
+        // Match the display language even if Unity has overridden the thread culture.
+        [DllImport("kernel32.dll", ExactSpelling = true)]
+        private static extern ushort GetUserDefaultUILanguage();
+
+        internal static MenuText ForSystem()
+        {
+            try { return ForLanguage(GetUserDefaultUILanguage()); }
+            catch (DllNotFoundException) { return English; }
+            catch (EntryPointNotFoundException) { return English; }
+        }
+
+        internal static MenuText ForLanguage(ushort languageId)
+        {
+            // Win32 PRIMARYLANGID discards the regional sublanguage (fr-CA, fr-FR, etc.).
+            const int primaryMask = 0x03ff, french = 0x0c;
+            return (languageId & primaryMask) == french ? French : English;
+        }
+    }
+}

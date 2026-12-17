@@ -58,6 +58,8 @@ Everyone in a party needs the same transport. Use SDR builds of KillNet or Killc
 
 **KillNet and Polarite are mutually exclusive.** If both are installed in the same profile, choose one at startup with a click or Tab and Enter. Testrite appears if installed alongside KillNet. Press Esc or close the window to play without any of these mods. Your choice lasts until you quit the game. No files are moved or disabled.
 
+The startup menu defaults to English. It automatically switches to French for any French display language, including Canadian French. Under Proton it uses the display language reported by Wine.
+
 If there is no prompt, check that `KillNet.Selector.dll` is in the active profile's `BepInEx/patchers/` folder, outside `plugins/`. Without the selector, BepInEx skips this build of KillNet when it finds Polarite or Testrite.
 
 ## Settings

@@ -108,9 +108,25 @@ static void StartupChoice()
     }
 }
 
+static void StartupLanguage()
+{
+    var english = MenuText.ForLanguage(0);
+    Check(english.Title == "CHOOSE ONE MOD" && english.Escape.StartsWith("[ESC]"), "English default");
+    foreach (string locale in new[] { "en-US", "en-CA", "es-ES", "de-DE", "ja-JP", "fr-CA", "fr-FR", "fr-BE", "fr-CH" })
+    {
+        var culture = System.Globalization.CultureInfo.GetCultureInfo(locale);
+        var text = MenuText.ForLanguage((ushort)culture.LCID);
+        Check(locale.StartsWith("fr-")
+            ? text.Title == "CHOISIS UN MOD" && text.Escape.StartsWith("[ÉCHAP]")
+            : text == english, locale);
+    }
+    Check(MenuText.ForLanguage(0xffff) == english, "Unknown language");
+}
+
+StartupLanguage();
 StartupChoice();
 Microphone();
 ReplayChunks();
 Revives();
-Console.WriteLine("Startup choice, microphone, replay transfer and revive checks passed.");
+Console.WriteLine("Startup language, startup choice, microphone, replay transfer and revive checks passed.");
 foreach (string path in args) PluginMetadata(path);

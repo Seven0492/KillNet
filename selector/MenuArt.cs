@@ -12,12 +12,12 @@ namespace KillNetSelector
         private readonly PrivateFontCollection fonts = new PrivateFontCollection();
         private readonly IntPtr memory;
         private readonly FontFamily family;
-        private readonly bool french;
+        private readonly MenuText text;
         private static readonly Color Red = Color.FromArgb(255, 40, 40);
 
-        internal MenuArt(bool french)
+        internal MenuArt(MenuText text)
         {
-            this.french = french;
+            this.text = text;
             using var stream = typeof(MenuArt).Assembly.GetManifestResourceStream("vcr.ttf");
             using var reader = new System.IO.BinaryReader(stream);
             byte[] bytes = reader.ReadBytes(checked((int)stream.Length));
@@ -65,11 +65,11 @@ namespace KillNetSelector
             g.DrawRectangle(red, 1, 1, width - 2, height - 2);
             g.DrawLine(red, 20, 17, 77, 17);
             g.DrawLine(red, width - 77, 17, width - 20, 17);
-            Label(g, french ? "/// MULTIJOUEUR ///" : "/// MULTIPLAYER ///", Red, 11, width, 17);
-            Label(g, french ? "CHOISIS UN MOD" : "CHOOSE ONE MOD", Color.White, 23, width, 39);
-            Label(g, french ? "Ces mods sont incompatibles." : "These mods are mutually exclusive.", Color.White, 10, width, 60);
-            Label(g, french ? "Un seul sera actif pour cette partie." : "Only one can run this session.", Color.LightGray, 10, width, 71);
-            Label(g, french ? "[ÉCHAP]  JOUER SANS CES MODS" : "[ESC]  PLAY WITHOUT THESE MODS", Color.Silver, 9, width, height - 14);
+            Label(g, text.Header, Red, 11, width, 17);
+            Label(g, text.Title, Color.White, 23, width, 39);
+            Label(g, text.Warning, Color.White, 10, width, 60);
+            Label(g, text.Session, Color.LightGray, 10, width, 71);
+            Label(g, text.Escape, Color.Silver, 9, width, height - 14);
         }
 
         internal void Button(IntPtr dc, int w, int h, string name, bool focused, bool pressed)
