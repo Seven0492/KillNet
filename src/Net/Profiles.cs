@@ -53,6 +53,7 @@ namespace Killcraft
             public int Hat;
 
             public byte State;
+            public int Death;
             public int Hp = 100;
             public byte Flags;
             public string Scene = "";
@@ -434,6 +435,7 @@ namespace Killcraft
                 w.Write(m.Seconds);
                 w.Write(m.Rank ?? "");
                 w.Write((sbyte)m.Difficulty);
+                w.Write(Spectate.Death);
             });
         }
 
@@ -504,6 +506,7 @@ namespace Killcraft
                     i.Seconds = r.ReadSingle();
                     i.Rank = r.ReadString();
                     i.Difficulty = r.ReadSByte();
+                    i.Death = r.BaseStream.Length - r.BaseStream.Position >= sizeof(int) ? r.ReadInt32() : 0;
                     i.StatusAt = Time.unscaledTime;
                     break;
                 }
@@ -618,9 +621,19 @@ namespace Killcraft
             return "";
         }
 
-        public static void Forget()
+        public static void ResetLobby()
         {
-            others.Clear();
+            // Keep per-player mute/volume preferences and avatars across reconnects.
+            statusAt = profileAt = pingAt = -100f;
+            foreach (Info i in others.Values)
+            {
+                i.StatusAt = i.ProfileAt = -100f;
+                i.Scene = i.Code = "";
+                i.Flags = 0;
+                i.State = StateMenu;
+                i.Death = 0;
+                i.Ping = -1f;
+            }
         }
     }
 }
