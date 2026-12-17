@@ -1,6 +1,3 @@
-using System;
-using System.Runtime.InteropServices;
-
 namespace KillNetSelector
 {
     internal sealed class MenuText
@@ -40,22 +37,7 @@ namespace KillNetSelector
             Navigate = "NAVIGUER"
         };
 
-        // Match the display language even if Unity has overridden the thread culture.
-        [DllImport("kernel32.dll", ExactSpelling = true)]
-        private static extern ushort GetUserDefaultUILanguage();
-
-        internal static MenuText ForSystem()
-        {
-            try { return ForLanguage(GetUserDefaultUILanguage()); }
-            catch (DllNotFoundException) { return English; }
-            catch (EntryPointNotFoundException) { return English; }
-        }
-
-        internal static MenuText ForLanguage(ushort languageId)
-        {
-            // Win32 PRIMARYLANGID discards the regional sublanguage (fr-CA, fr-FR, etc.).
-            const int primaryMask = 0x03ff, french = 0x0c;
-            return (languageId & primaryMask) == french ? French : English;
-        }
+        internal static MenuText ForSystem() => ForLanguage(DisplayLanguage.French());
+        internal static MenuText ForLanguage(bool french) => french ? French : English;
     }
 }

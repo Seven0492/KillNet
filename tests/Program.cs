@@ -115,17 +115,22 @@ static void StartupChoice()
 
 static void StartupLanguage()
 {
-    var english = MenuText.ForLanguage(0);
+    var english = MenuText.ForLanguage(DisplayLanguage.IsFrench(0));
     Check(english.Title == "CHOOSE ONE MOD" && english.Escape == "ESC" && english.Skip == "PLAY WITHOUT THESE MODS", "English default");
     foreach (string locale in new[] { "en-US", "en-CA", "es-ES", "de-DE", "ja-JP", "fr-CA", "fr-FR", "fr-BE", "fr-CH" })
     {
         var culture = System.Globalization.CultureInfo.GetCultureInfo(locale);
-        var text = MenuText.ForLanguage((ushort)culture.LCID);
+        var text = MenuText.ForLanguage(DisplayLanguage.IsFrench((ushort)culture.LCID));
         Check(locale.StartsWith("fr-")
             ? text.Title == "CHOISIS UN MOD" && text.Escape == "ÉCHAP" && text.Skip == "JOUER SANS CES MODS"
             : text == english, locale);
     }
-    Check(MenuText.ForLanguage(0xffff) == english, "Unknown language");
+    Check(MenuText.ForLanguage(DisplayLanguage.IsFrench(0xffff)) == english, "Unknown language");
+    foreach (string locale in new[] { "fr_CA.UTF-8", "fr-FR", "fr", "FR_BE@euro" })
+        Check(DisplayLanguage.IsFrench(0x0409, locale), "Proton French host " + locale);
+    foreach (string locale in new[] { "en_CA.UTF-8", "C", "fringe", "" })
+        Check(!DisplayLanguage.IsFrench(0x0409, locale), "Proton English fallback " + locale);
+    Check(DisplayLanguage.IsFrench(0x0c0c, "C"), "French display language with C locale");
 }
 
 StartupLanguage();

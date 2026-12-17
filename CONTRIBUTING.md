@@ -61,6 +61,10 @@ For a lobby switch, join another party during an open vote. Check that the old p
   - Enable `Debug.Diagnostics = true` in `dev.killcraft.cfg` to press `F8` inside a level and visualize remote players' raw network position (red) vs interpolated render position (green), plus extra collision/timing logs.
   - Set `Debug.SimLatencyMs` and `Debug.SimLossPercent` to test interpolation and packet loss handling locally.
 
+### Replay camera smoke test
+
+Play a saved run, pause with Space and click FREE CAM. Move and rotate the camera. The recorded player should be visible and remain still while the clock is paused. Resume and check that the player moves independently of the view. Seek forward and then backward across the level reload. Check that the camera keeps its pose, that Q/E restores the first-person HUD, and that exiting directly from free flight leaves the menu cursor usable. Check the player log for exceptions from `GunControl.Update` during either load.
+
 ## Code & PR Conventions
 
 - **Namespace & structure:** Keep code in `namespace Killcraft`. Multiplayer systems live under `src/Net/`, UI/menus under `src/`, and `KILLNET_ONLY` no-op stubs in `src/KillNetOnly.cs`.

@@ -60,13 +60,17 @@ Everyone in a party needs the same transport. Use SDR builds of KillNet or Killc
 
 Detection uses BepInEx plugin IDs. The selector does not install or update mods, check their game-version support or make their networks compatible. If KillNet is absent, the selector does nothing.
 
-The startup menu defaults to English. It automatically switches to French for any French display language, including Canadian French. Under Proton it uses the display language reported by Wine.
+The startup menu and replay bar default to English and switch to French for any French display language, including Canadian French. Under Proton they also detect a French host locale when Wine reports English.
 
 If there is no prompt, check that `KillNet.Selector.dll` is in the active profile's `BepInEx/patchers/` folder, outside `plugins/`. Without the selector, BepInEx skips this build of KillNet when it finds any listed alternative.
 
 ## Settings
 
 Esc > KILLNET in a level (party, voice, replays, settings), the KILLNET page in ULTRAKILL's OPTIONS, or `ULTRAKILL\BepInEx\config\dev.killcraft.cfg`. See [docs/settings.md](docs/settings.md) for the full reference of config keys, menus, chat commands, and replay storage.
+
+## Replay camera
+
+Open **REPLAYS** from the main menu and play a recording. Press **C** or click **FREE CAM** on the timeline to detach the view. Hold the right mouse button to look around, fly with **WASD**, rise with **R**, descend with **F** and hold **Shift** for speed. **Space** pauses playback without freezing the camera. **H** hides the controls. Press **C** again to return to the player.
 
 ## Building from source
 

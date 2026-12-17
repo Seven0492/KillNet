@@ -114,7 +114,7 @@ The Harmony transpiler filters discovery results after caching and before depend
 ## `KillNetOnly` (`KILLNET_ONLY`) vs Full `Killcraft` Builds
 
 In `Killcraft.csproj`:
-- Setting `-p:KillNetOnly=true` defines `KILLNET_ONLY`, sets `AssemblyName` to `KillNet`, outputs to `bin/$(Configuration)/killnet/`, and removes Minecraft-only source files (`Collision.cs`, `Combat.cs`, `Destruction.cs`, `HeldItems.cs`, `HudHider.cs`, `InputForward.cs`, `Launcher.cs`, `Link.cs`, `Lockout.cs`, `McAudio.cs`, `McCommand.cs`, `McSave.cs`, `MobHits.cs`, `ModeChoice.cs`, `Nether.cs`, `NetherWorld.cs`, `Overlay.cs`, `Proto.cs`, `SmileOs.cs`, `WorldRender.cs`, `OwnFolders.cs`, `DiscordRpc.cs`, `LocalLink.cs`).
+- Setting `-p:KillNetOnly=true` defines `KILLNET_ONLY`, sets `AssemblyName` to `KillNet`, outputs to `bin/$(Configuration)/killnet/`, and removes Minecraft-only source files (`Collision.cs`, `Combat.cs`, `Destruction.cs`, `HeldItems.cs`, `InputForward.cs`, `Launcher.cs`, `Link.cs`, `Lockout.cs`, `McAudio.cs`, `McCommand.cs`, `McSave.cs`, `MobHits.cs`, `ModeChoice.cs`, `Nether.cs`, `NetherWorld.cs`, `Overlay.cs`, `Proto.cs`, `SmileOs.cs`, `WorldRender.cs`, `OwnFolders.cs`, `DiscordRpc.cs`, `LocalLink.cs`).
 - `src/KillNetOnly.cs` provides lightweight no-op stand-ins for those removed classes under `#if KILLNET_ONLY`, plus the one active helper `NetherWorld.PrefabFor(EnemyType)` (used by Minos Mode and V2 fallback skins).
 - Both builds embed `design/hats/hats.bin` (`Killcraft.hats.bin`) and `design/ranks/*.png` (`Killcraft.ranks.*.png`) as assembly resources.
 

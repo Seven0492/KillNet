@@ -131,6 +131,25 @@ Press `Enter` (or `T` when Minecraft is off) in a level—or use the chat box on
 
 ---
 
+## Replay controls
+
+The camera belongs to each viewer. In a shared replay, only the leader controls playback time. Each viewer can move independently, including while the replay is paused.
+
+| Control | Action |
+| --- | --- |
+| C or the camera button on the timeline | Switch between the recorded player and free flight |
+| Hold right mouse button | Look around in free flight. Release it to use the timeline |
+| W / A / S / D | Fly forward, left, backward or right |
+| R / F | Rise or descend |
+| Hold Shift | Fly four times faster |
+| Q / E | Return to a player and cycle through recorded views |
+| H | Hide or restore the playback controls and the free camera hint |
+| Space | Pause or resume the replay |
+| Left / Right | Seek by five seconds. Rewinding reloads the level and keeps the free camera pose |
+| Up / Down | Increase or decrease playback speed |
+
+The free camera can pass through walls. Movement speed is independent of playback speed. The game pause menu and chat suspend camera input.
+
 ## Replays Storage
 
 Replays are stored under **`ULTRAKILL/BepInEx/plugins/Killcraft/replays/`** (`Path.Combine(BepInEx.Paths.PluginPath, "Killcraft", "replays")`) for both KillNet and Killcraft builds so existing replays are preserved across updates:
