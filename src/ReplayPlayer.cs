@@ -2212,11 +2212,10 @@ namespace Killcraft
                 return;
             }
             sendAt = Time.unscaledTime + 1f / 12f;
-            const int Piece = 24000;
             for (int k = sends.Count - 1; k >= 0; k--)
             {
                 Sending_ s = sends[k];
-                int n = Math.Min(Piece, offered.Length - s.At);
+                int n = Math.Min(ReplayTransfer.Piece, offered.Length - s.At);
                 if (n <= 0)
                 {
                     sends.RemoveAt(k);
@@ -2250,9 +2249,19 @@ namespace Killcraft
         }
 
         // Receiving one.
-        private static byte[] incoming;
-        private static string incomingKey = "", incomingLevel = "";
-        private static int incomingFrom, incomingMeta, incomingKcr, incomingPng, incomingGot;
+        private static ReplayTransfer incoming;
+        private static string incomingKey = "";
+        private static int incomingFrom, incomingMeta, incomingKcr, incomingPng;
+
+        public static void ResetLobby()
+        {
+            incoming = null;
+            sends.Clear();
+            offered = Array.Empty<byte>();
+            offeredKey = "";
+            controller = int.MinValue;
+            together = false;
+        }
 
         public static void Handle(int from, byte type, BinaryReader r)
         {
@@ -2277,20 +2286,19 @@ namespace Killcraft
                         PartyChat.System($"{Typing.Escape(Profiles.NameOf(from))} is watching a replay with the party ({Typing.Escape(level)}): back in the menu to join.");
                         return;
                     }
+                    incoming = null;
                     Replay.Info have = Replay.Find(key);
                     if (have != null)
                     {
                         Follow(have, from);
                         return;
                     }
-                    incoming = new byte[meta + kcr + png];
+                    incoming = new ReplayTransfer(meta + kcr + png);
                     incomingKey = key;
-                    incomingLevel = level;
                     incomingFrom = from;
                     incomingMeta = meta;
                     incomingKcr = kcr;
                     incomingPng = png;
-                    incomingGot = 0;
                     KillNet.Send(WantMessage, KillNet.ToPlayer, w => w.Write(key), from);
                     PartyChat.Event($"GETTING {Typing.Escape(Profiles.NameOf(from).ToUpperInvariant())}'S REPLAY...");
                     break;
@@ -2310,16 +2318,11 @@ namespace Killcraft
                     string key = r.ReadString();
                     int at = r.ReadInt32();
                     int n = r.ReadUInt16();
-                    byte[] data = r.ReadBytes(n);
-                    if (incoming == null || key != incomingKey || from != incomingFrom || at < 0 || at + n > incoming.Length)
+                    if (incoming != null && key == incomingKey && from == incomingFrom && incoming.Accept(r, at, n))
                     {
-                        return;
-                    }
-                    Buffer.BlockCopy(data, 0, incoming, at, n);
-                    incomingGot += n;
-                    if (incomingGot >= incoming.Length)
-                    {
-                        Received();
+                        byte[] complete = incoming.Data;
+                        incoming = null;
+                        Received(complete);
                     }
                     break;
                 }
@@ -2370,21 +2373,20 @@ namespace Killcraft
             return om != null && om.mainMenu;
         }
 
-        private static void Received()
+        private static void Received(byte[] complete)
         {
             try
             {
                 Directory.CreateDirectory(Replay.Folder);
                 string b = Path.Combine(Replay.Folder, incomingKey);
-                File.WriteAllBytes(b + ".kcr", Slice(incoming, incomingMeta, incomingKcr));
+                File.WriteAllBytes(b + ".kcr", Slice(complete, incomingMeta, incomingKcr));
                 if (incomingPng > 0)
                 {
-                    File.WriteAllBytes(b + ".png", Slice(incoming, incomingMeta + incomingKcr, incomingPng));
+                    File.WriteAllBytes(b + ".png", Slice(complete, incomingMeta + incomingKcr, incomingPng));
                 }
-                File.WriteAllBytes(b + ".json", Slice(incoming, 0, incomingMeta));
+                File.WriteAllBytes(b + ".json", Slice(complete, 0, incomingMeta));
                 Plugin.Log.LogInfo($"replay: got {incomingKey} from {Profiles.NameOf(incomingFrom)}");
                 Replay.Info i = Replay.Find(incomingKey);
-                incoming = null;
                 if (i != null && InMenu())
                 {
                     Follow(i, incomingFrom);
