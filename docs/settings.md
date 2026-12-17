@@ -64,7 +64,7 @@ Settings marked **(Host)** are controlled by the party host and synchronized to 
 ### `[Voice]`
 | Key | Default | Description |
 | --- | --- | --- |
-| `Mode` | `1` | Voice mode: `0` Off, `1` Push to Talk (`VoiceKey`), `2` Open Mic, `3` Toggle to Talk (`VoiceKey`). |
+| `Mode` | `1` | Voice mode: `0` Off, `1` Push to Talk (`VoiceKey`), `2` Open Mic, `3` Toggle to Talk (`VoiceKey`). TEST MIC is local only and ends when you close the menu. |
 | `PushToTalkKey` | `"V"` | Unity Input System key (`V`, `B`, `T`, `G`, `X`, `Z`, `CapsLock`, `LeftAlt`) or `Mouse4` / `Mouse5`. |
 | `Volume` | `1.0` | Master playback volume for voice chat (`0.0` to `3.0`). |
 | `FromTheirV1` | `true` | Spatialize teammate voices from their V1's 3D position. |

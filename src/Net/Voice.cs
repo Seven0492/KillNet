@@ -82,10 +82,9 @@ namespace Killcraft
 
         private static readonly Dictionary<int, Speaker> speakers = new Dictionary<int, Speaker>();
         private static readonly ConcurrentQueue<(int Id, float[] Samples)> pendingTts = new ConcurrentQueue<(int, float[])>();
-        private static bool recording, transmitting, toggleOpen, failed;
-        private static float sentAt = -100f, releasedAt = -100f;
-        // (After letting go of the key: what Steam had still coming in, sent for this long.)
-        private const float Tail = 0.3f;
+        private static bool recording, toggleOpen, failed;
+        private static readonly MicTransmission mic = new MicTransmission();
+        private static float sentAt = -100f;
         private static UnityEngine.InputSystem.Key key = UnityEngine.InputSystem.Key.None;
         private static string keyName = "";
         private static readonly MemoryStream pcm = new MemoryStream();
@@ -98,8 +97,8 @@ namespace Killcraft
         public static bool IsSpeaking(int id) => speakers.TryGetValue(id, out Speaker s) && Time.unscaledTime - s.HeardAt < 0.35f;
 
         // This player's microphone is on (and Steam's sending what it hears).
-        public static bool Talking => transmitting && Time.unscaledTime - sentAt < 0.4f;
-        public static bool MicOpen => transmitting;
+        public static bool Talking => mic.Open && Time.unscaledTime - sentAt < 0.4f;
+        public static bool MicOpen => mic.Open;
         public static bool ToggleOpen => toggleOpen;
 
         // Whose voice is coming in now.
@@ -114,8 +113,19 @@ namespace Killcraft
             }
         }
 
+        public static void ResetLobby()
+        {
+            mic.Reset();
+            toggleOpen = TestingMic = false;
+            sentAt = -100f;
+        }
+
         public static void Frame(bool typing)
         {
+            if (!PartyMenu.Open && !KillcraftPanel.Open)
+            {
+                TestingMic = false;
+            }
             if (!failed)
             {
                 try
@@ -147,7 +157,7 @@ namespace Killcraft
             // switched with the push-to-talk key: starting it opens the microphone, and the game waited
             // for that (130 to 220 ms) at each press. What comes in while the key isn't held is thrown away.
             bool armed = steam && (KillNet.Connected || TestingMic) && (mode != 0 || TestingMic);
-            if (mode != 3 || !armed)
+            if (mode != 3 || !armed || TestingMic)
             {
                 toggleOpen = false;
             }
@@ -156,7 +166,8 @@ namespace Killcraft
                 toggleOpen = !toggleOpen;
                 Plugin.Log.LogInfo($"voice: toggle mic {(toggleOpen ? "on" : "off")}");
             }
-            bool send = armed && !typing && (mode == 2 || TestingMic || (mode == 3 ? toggleOpen : KeyState(justPressed: false)));
+            bool talk = mode == 2 || (mode == 3 && toggleOpen) || (mode == 1 && armed && KeyState(justPressed: false));
+            bool sending = mic.Update(Time.unscaledTime, armed, TestingMic, typing, talk);
             if (armed != recording && steam)
             {
                 SteamUser.VoiceRecord = armed;
@@ -164,28 +175,22 @@ namespace Killcraft
             }
             if (!steam)
             {
-                recording = transmitting = toggleOpen = false;
+                recording = toggleOpen = false;
                 return;
             }
-            if (transmitting && !send)
-            {
-                releasedAt = Time.unscaledTime;
-            }
-            transmitting = send;
-            // (Also just after letting go: the last of it.)
-            bool sending = send || Time.unscaledTime - releasedAt < Tail;
             if (recording && SteamUser.HasVoiceData)
             {
                 byte[] data = SteamUser.ReadVoiceDataBytes();
-                if (!sending)
+                if (data == null || data.Length == 0 || data.Length >= 20000)
                 {
                     return;
                 }
-                if (data != null && data.Length > 0 && data.Length < 20000 && TestingMic)
+                if (TestingMic)
                 {
                     Hear(MeId, data);
+                    return;
                 }
-                if (data != null && data.Length > 0 && data.Length < 20000 && KillNet.Connected && mode != 0)
+                if (sending)
                 {
                     KillNet.Send(VoiceMessage, KillNet.ToEveryone, w =>
                     {
@@ -488,7 +493,7 @@ namespace Killcraft
         public static void Gui()
         {
             string line = "";
-            if (!failed && (Talking || (transmitting && (Plugin.VoiceMode.Value == 1 || Plugin.VoiceMode.Value == 3))))
+            if (!failed && (Talking || (mic.Open && (Plugin.VoiceMode.Value == 1 || Plugin.VoiceMode.Value == 3))))
             {
                 line = Plugin.VoiceMode.Value == 3 && toggleOpen ? "<color=#ff3030>● MIC (LIVE)</color>" : "<color=#ff3030>● MIC</color>";
             }
