@@ -35,6 +35,22 @@ KillNet targets `netstandard2.1` and references ULTRAKILL's managed assemblies p
 
 ## Testing Changes
 
+Run the headless regression checks with the .NET 10 SDK from the repository root. These compile the microphone, revive and replay transfer logic directly. No game files or Steam account are required.
+
+```sh
+dotnet run --project tests
+```
+
+To also verify the BepInEx incompatibility declarations in both Release builds, pass their paths after `--`.
+
+```sh
+dotnet run --project tests -- bin/Release/killnet/netstandard2.1/KillNet.dll bin/Release/netstandard2.1/Killcraft.dll
+```
+
+For an in-game compatibility check, use separate test profiles. KillNet should load by itself. With Polarite or Testrite enabled alongside it, BepInEx should log the incompatibility and skip KillNet before it registers any hooks. Disable the other multiplayer mod and restart to restore KillNet.
+
+For a lobby switch, join another party during an open vote. Check that the old peers, rules and level picks disappear immediately. A host handoff within the same party should preserve the rules.
+
 - **Two-Steam-account testing (recommended for Steam SDR & lobbies):** Test `KillNetOnly=true` builds with two separate Steam clients/accounts because `SteamNetworkingSockets` SDR relays, Steam lobbies, and Rich Presence require live Steam sessions.
 - **Single-PC local testing (`LocalLink` / `second-player.bat`, full build only):**
   - `second-player.bat` launches a second ULTRAKILL instance with `-killcraftPlayer 2` (using separate config `dev.killcraft.p2.cfg` and `OwnFolders` save/prefs isolation) and routes packets over localhost via `src/Net/LocalLink.cs`.

@@ -19,7 +19,7 @@
 
   <ItemGroup>
     <!-- The launcher and the Minecraft mod are their own projects in this repo. -->
-    <Compile Remove="launcher/**;mcmod/**;design/**" />
+    <Compile Remove="launcher/**;mcmod/**;design/**;tests/**" />
     <None Remove="launcher/**;mcmod/**;design/**" />
   </ItemGroup>
 
