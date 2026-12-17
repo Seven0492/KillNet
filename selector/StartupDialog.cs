@@ -12,8 +12,11 @@ namespace KillNetSelector
     internal static class StartupDialog
     {
         private const int FirstButton = 100;
-        private const int Width = 322, ButtonTop = 84, ButtonStep = 35, ButtonHeight = 29;
-        private const int Left = 20;
+        internal const int Width = 396, Left = 18, ButtonHeight = 38, ButtonWidth = Width - 2 * Left;
+        internal const int SkipWidth = 192, SkipHeight = 22;
+        private const int ButtonTop = 89, ButtonStep = 44;
+        internal static int Height(int count) => ButtonTop + count * ButtonStep + 26;
+        private const int WM_SETCURSOR = 0x20, WM_MOUSEMOVE = 0x200;
         private const int WM_CLOSE = 0x10, WM_ERASEBKGND = 0x14, WM_DRAWITEM = 0x2b, WM_COMMAND = 0x111;
 
         internal static string Show(string[] options)
@@ -21,7 +24,7 @@ namespace KillNetSelector
             var text = MenuText.ForSystem();
             string[] names = options.Select(id => id == Selection.KillNet ? "KILLNET" :
                 id == Selection.Polarite ? "POLARITE" : "TESTRITE").ToArray();
-            int height = ButtonTop + names.Length * ButtonStep + 24;
+            int height = Height(names.Length);
             byte[] template = Template(names, height, text);
             using var art = new MenuArt(text);
             Exception failure = null;
@@ -32,18 +35,28 @@ namespace KillNetSelector
                 {
                     switch (message)
                     {
+                        case WM_SETCURSOR:
+                            // Native buttons forward this to their parent. Keep hover and Enter in sync.
+                            if ((lParam.ToInt64() >> 16) == WM_MOUSEMOVE && wParam != window)
+                            {
+                                int control = GetDlgCtrlID(wParam);
+                                if ((control == 2 || control >= FirstButton && control < FirstButton + names.Length)
+                                    && GetFocus() != wParam) SetFocus(wParam);
+                            }
+                            return IntPtr.Zero;
                         case WM_ERASEBKGND:
                             GetClientRect(window, out Rect bounds);
-                            art.Background(wParam, bounds.Right, bounds.Bottom, Width, height);
+                            art.Background(wParam, bounds.Right, bounds.Bottom, height);
                             return new IntPtr(1);
                         case WM_DRAWITEM:
                             var item = Marshal.PtrToStructure<DrawItem>(lParam);
                             int index = item.Id - FirstButton;
-                            if (index < 0 || index >= names.Length) return IntPtr.Zero;
-                            art.Button(item.Dc, item.Bounds.Right, item.Bounds.Bottom, names[index],
+                            if (item.Id != 2 && (index < 0 || index >= names.Length)) return IntPtr.Zero;
+                            art.Button(item.Dc, item.Bounds.Right, item.Bounds.Bottom, item.Id == 2 ? null : names[index],
                                 (item.State & 0x10) != 0, (item.State & 1) != 0);
                             return new IntPtr(1);
                         case WM_COMMAND:
+                            if ((wParam.ToInt64() >> 16) != 0) return IntPtr.Zero; // BN_CLICKED
                             int id = (int)(wParam.ToInt64() & 0xffff);
                             if (id == 1) id = GetDlgCtrlID(GetFocus()); // Enter
                             if (id != 2 && (id < FirstButton || id >= FirstButton + names.Length))
@@ -83,24 +96,27 @@ namespace KillNetSelector
 
             w.Write(0x82000840u); // WS_POPUP | WS_CLIPCHILDREN | DS_CENTER | DS_SETFONT
             w.Write(0u);
-            w.Write((ushort)names.Length);
+            w.Write((ushort)(names.Length + 1));
             Box(0, 0, Width, height);
             w.Write(0u); // no menu, default dialog class
             Text(text.Caption);
             w.Write((ushort)9);
             Text("Segoe UI");
-            for (int i = 0; i < names.Length; i++)
+            void Button(int id, string label, int x, int y, int width, int h)
             {
                 while (stream.Position % 4 != 0) w.Write((byte)0);
                 w.Write(0x5001000bu); // WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW
                 w.Write(0u);
-                Box(Left, ButtonTop + i * ButtonStep, Width - 2 * Left, ButtonHeight);
-                w.Write((ushort)(FirstButton + i));
+                Box(x, y, width, h);
+                w.Write((ushort)id);
                 w.Write((ushort)0xffff);
                 w.Write((ushort)0x0080); // system button
-                Text(names[i]);
+                Text(label);
                 w.Write((ushort)0);
             }
+            for (int i = 0; i < names.Length; i++)
+                Button(FirstButton + i, names[i], Left, ButtonTop + i * ButtonStep, ButtonWidth, ButtonHeight);
+            Button(2, text.Skip, Width - Left - SkipWidth, height - 28, SkipWidth, SkipHeight);
             return stream.ToArray();
         }
 
@@ -123,6 +139,7 @@ namespace KillNetSelector
         [DllImport("user32.dll")] private static extern bool GetClientRect(IntPtr window, out Rect bounds);
         [DllImport("user32.dll")] private static extern IntPtr GetActiveWindow();
         [DllImport("user32.dll")] private static extern IntPtr GetFocus();
+        [DllImport("user32.dll")] private static extern IntPtr SetFocus(IntPtr window);
         [DllImport("user32.dll")] private static extern int GetDlgCtrlID(IntPtr window);
     }
 }

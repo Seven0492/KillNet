@@ -111,13 +111,13 @@ static void StartupChoice()
 static void StartupLanguage()
 {
     var english = MenuText.ForLanguage(0);
-    Check(english.Title == "CHOOSE ONE MOD" && english.Escape.StartsWith("[ESC]"), "English default");
+    Check(english.Title == "CHOOSE ONE MOD" && english.Escape == "ESC" && english.Skip == "PLAY WITHOUT THESE MODS", "English default");
     foreach (string locale in new[] { "en-US", "en-CA", "es-ES", "de-DE", "ja-JP", "fr-CA", "fr-FR", "fr-BE", "fr-CH" })
     {
         var culture = System.Globalization.CultureInfo.GetCultureInfo(locale);
         var text = MenuText.ForLanguage((ushort)culture.LCID);
         Check(locale.StartsWith("fr-")
-            ? text.Title == "CHOISIS UN MOD" && text.Escape.StartsWith("[ÉCHAP]")
+            ? text.Title == "CHOISIS UN MOD" && text.Escape == "ÉCHAP" && text.Skip == "JOUER SANS CES MODS"
             : text == english, locale);
     }
     Check(MenuText.ForLanguage(0xffff) == english, "Unknown language");

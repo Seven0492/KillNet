@@ -11,27 +11,33 @@ namespace KillNetSelector
         internal string Warning { get; private set; }
         internal string Session { get; private set; }
         internal string Escape { get; private set; }
+        internal string Skip { get; private set; }
+        internal string Navigate { get; private set; }
 
         private MenuText() { }
 
         private static readonly MenuText English = new MenuText
         {
             Caption = "ULTRAKILL — Multiplayer mod selection",
-            Header = "/// MULTIPLAYER ///",
+            Header = "MULTIPLAYER",
             Title = "CHOOSE ONE MOD",
             Warning = "These mods are mutually exclusive.",
             Session = "Only one can run this session.",
-            Escape = "[ESC]  PLAY WITHOUT THESE MODS"
+            Escape = "ESC",
+            Skip = "PLAY WITHOUT THESE MODS",
+            Navigate = "NAVIGATE"
         };
 
         private static readonly MenuText French = new MenuText
         {
             Caption = "ULTRAKILL — Choix du mod multijoueur",
-            Header = "/// MULTIJOUEUR ///",
+            Header = "MULTIJOUEUR",
             Title = "CHOISIS UN MOD",
             Warning = "Ces mods sont incompatibles.",
             Session = "Un seul sera actif pour cette partie.",
-            Escape = "[ÉCHAP]  JOUER SANS CES MODS"
+            Escape = "ÉCHAP",
+            Skip = "JOUER SANS CES MODS",
+            Navigate = "NAVIGUER"
         };
 
         // Match the display language even if Unity has overridden the thread culture.
