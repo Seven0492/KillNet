@@ -79,17 +79,21 @@ static void PluginMetadata(string path)
         Check(blob.ReadUInt16() == 1, "Custom attribute header");
         blocked.Add(blob.ReadSerializedString());
     }
-    Check(blocked.Contains("com.d1g1tal.polarite") && blocked.Contains("com.d1g1tal.testrite"), "Polarite and Testrite conflict declarations");
+    Check(blocked.SetEquals(new[] { "com.d1g1tal.polarite", "com.d1g1tal.testrite", "org.bloodlink.ultrakill.coop",
+        "giaxeri.ultrakill.pvp", "xzxADIxzx.Jaket" }), "Multiplayer conflict declarations match published GUIDs");
     Console.WriteLine($"Verified BepInEx metadata in {path}");
 }
 
 static void StartupChoice()
 {
-    const string k = Selection.KillNet, p = Selection.Polarite, t = Selection.Testrite;
-    foreach (string[] detected in new[] { new[] { k }, new[] { p }, new[] { k, p },
-        new[] { t, k }, new[] { p, t, k }, new[] { p, k, k } })
+    const string k = MultiplayerMods.KillNet;
+    string[] all = { k, MultiplayerMods.Polarite, MultiplayerMods.Testrite, MultiplayerMods.Bloodlink,
+        MultiplayerMods.UltrakillPvp, MultiplayerMods.Jaket };
+    var profiles = Enumerable.Range(0, 1 << all.Length)
+        .Select(mask => all.Where((_, i) => (mask & (1 << i)) != 0).Reverse().ToArray());
+    foreach (string[] detected in profiles.Append(new[] { MultiplayerMods.Polarite, k, k }))
     {
-        bool conflict = detected.Contains(k) && (detected.Contains(p) || detected.Contains(t));
+        bool conflict = detected.Contains(k) && detected.Distinct().Count() > 1;
         foreach (string choice in detected.Distinct().Append(null))
         {
             var files = detected.Select(id => new List<string> { id, "unrelated" }).ToList();
@@ -97,7 +101,8 @@ static void StartupChoice()
             Selection.Choose(files, id => id, options =>
             {
                 prompts++;
-                Check(options.Length == detected.Distinct().Count() && options.All(detected.Contains), "Only detected choices");
+                Check(options.SequenceEqual(all.Where(detected.Contains)), "Only detected choices in stable order");
+                Check(options.Select(Selection.Name).Distinct().Count() == options.Length, "Distinct names");
                 return choice;
             });
             Check(prompts == (conflict ? 1 : 0), "Prompt once only on conflict");

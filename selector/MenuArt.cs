@@ -113,6 +113,25 @@ namespace KillNetSelector
                 g.FillPolygon(brush, new[] { new Point(22, 7), new Point(31, 7), new Point(23, 17),
                     new Point(31, 17), new Point(14, 32), new Point(19, 21), new Point(11, 21) });
             }
+            else if (name == "BLOODLINK")
+            {
+                g.FillPolygon(brush, new[] { new Point(21, 6), new Point(29, 19), new Point(13, 19) });
+                g.FillEllipse(brush, 13, 14, 16, 16);
+            }
+            else if (name == "ULTRAKILL PVP")
+            {
+                g.DrawEllipse(pen, 12, 10, 18, 18);
+                g.DrawLine(pen, 21, 6, 21, 14);
+                g.DrawLine(pen, 21, 24, 21, 32);
+                g.DrawLine(pen, 8, 19, 16, 19);
+                g.DrawLine(pen, 26, 19, 34, 19);
+            }
+            else if (name == "JAKET")
+            {
+                for (int y = 9; y <= 18; y += 9)
+                    g.FillPolygon(brush, new[] { new Point(10, y), new Point(21, y + 6), new Point(32, y),
+                        new Point(32, y + 5), new Point(21, y + 11), new Point(10, y + 5) });
+            }
             else
             {
                 g.DrawLine(pen, 15, 9, 27, 9);

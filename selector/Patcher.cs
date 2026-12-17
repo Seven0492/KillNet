@@ -85,12 +85,12 @@ namespace KillNetSelector
                 try
                 {
                     string selected = StartupDialog.Show(options);
-                    log.LogInfo("Multiplayer selection for this launch: " + (selected ?? "neither mod"));
+                    log.LogInfo("Multiplayer selection for this launch: " + (selected ?? "none"));
                     return selected;
                 }
                 catch (Exception error)
                 {
-                    log.LogError("Could not display the multiplayer choice. Skipping both mods. " + error.Message);
+                    log.LogError("Could not display the multiplayer choice. Skipping conflicting mods. " + error.Message);
                     return null;
                 }
             });

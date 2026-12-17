@@ -5,7 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../selector/Selection.cs;../selector/MenuText.cs" />
+    <Compile Include="../selector/Selection.cs;../selector/MenuText.cs;../selector/MultiplayerMods.cs" />
     <Compile Include="../src/Net/MicTransmission.cs;../src/Net/ReplayTransfer.cs;../src/Net/ReviveAttempt.cs" />
   </ItemGroup>
 </Project>

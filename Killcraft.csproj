@@ -24,6 +24,7 @@
   <ItemGroup>
     <!-- The launcher and the Minecraft mod are their own projects in this repo. -->
     <Compile Remove="launcher/**;mcmod/**;design/**;tests/**;selector/**" />
+    <Compile Include="selector/MultiplayerMods.cs" />
     <ProjectReference Include="selector/KillNet.Selector.csproj" ReferenceOutputAssembly="false"
                       OutputItemType="SelectorAssembly" AdditionalProperties="GameDir=$(GameDir)" />
     <None Remove="launcher/**;mcmod/**;design/**" />

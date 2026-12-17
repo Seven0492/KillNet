@@ -4,7 +4,9 @@ KillNet is the multiplayer layer of Killcraft. It shares the same C# codebase (`
 
 ## Multiplayer mod selection
 
-The BepInEx 5 preloader loads `selector/` from `BepInEx/patchers/`. Its Harmony transpiler filters the result of plugin discovery in `Chainloader.Start` after caching and before dependency and incompatibility checks. A plugin's `Awake` would be too late. The selector compares plugin GUIDs, preserves unrelated entries in the same assembly, and changes only the current launch. The Win32 dialog runs before Unity's frame loop. Esc, close or a dialog failure leaves all conflicting mods out of this launch. The plugin also declares incompatibilities for profiles missing the patcher.
+The BepInEx 5 preloader loads `selector/` from `BepInEx/patchers/`. Its Cecil patch inserts the installer just before BepInEx's call to `Chainloader.Start` in `UnityEngine.Application`. Preparing the Harmony patch during preloader finalization can bind Unity native calls prematurely and break startup on Proton. With a custom entry point the plugin's incompatibility declarations still apply.
+
+The Harmony transpiler filters discovery results after caching and before dependency and incompatibility checks. A plugin's `Awake` would be too late. The selector compares exact plugin GUIDs, preserves unrelated entries in the same assembly and changes only this launch. The Win32 dialog runs before Unity's frame loop. Esc, close or a dialog failure leaves all listed mods out for this launch.
 
 ## Networking Topology
 

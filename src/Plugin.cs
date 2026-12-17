@@ -2,15 +2,19 @@ using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Logging;
 using HarmonyLib;
+using KillNetSelector;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace Killcraft
 {
-    [BepInPlugin("dev.killcraft", "Killcraft", "2.0.3")]
+    [BepInPlugin(MultiplayerMods.KillNet, "Killcraft", "2.0.3")]
     // Fail-safe for incomplete installs. With the selector present, only the chosen mod reaches this check.
-    [BepInIncompatibility("com.d1g1tal.polarite")]
-    [BepInIncompatibility("com.d1g1tal.testrite")]
+    [BepInIncompatibility(MultiplayerMods.Polarite)]
+    [BepInIncompatibility(MultiplayerMods.Testrite)]
+    [BepInIncompatibility(MultiplayerMods.Bloodlink)]
+    [BepInIncompatibility(MultiplayerMods.UltrakillPvp)]
+    [BepInIncompatibility(MultiplayerMods.Jaket)]
     public sealed class Plugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;

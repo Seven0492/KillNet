@@ -22,8 +22,7 @@ namespace KillNetSelector
         internal static string Show(string[] options)
         {
             var text = MenuText.ForSystem();
-            string[] names = options.Select(id => id == Selection.KillNet ? "KILLNET" :
-                id == Selection.Polarite ? "POLARITE" : "TESTRITE").ToArray();
+            string[] names = options.Select(Selection.Name).ToArray();
             int height = Height(names.Length);
             byte[] template = Template(names, height, text);
             using var art = new MenuArt(text);

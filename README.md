@@ -56,11 +56,13 @@ Since 2.0.2 KillNet's own download is **Steam only**: none of Killcraft's Minecr
 
 Everyone in a party needs the same transport. Use SDR builds of KillNet or Killcraft throughout the party. Older builds using legacy Steam P2P cannot join these lobbies.
 
-**KillNet and Polarite are mutually exclusive.** If both are installed in the same profile, choose one at startup with a click or Tab and Enter. Testrite appears if installed alongside KillNet. Click **PLAY WITHOUT THESE MODS**, press Esc or close the window to skip them all. Your choice lasts until you quit the game. No files are moved or disabled.
+**Choose one multiplayer mod per launch.** If KillNet shares a profile with Polarite, Testrite, [BLOODLINK](https://thunderstore.io/c/ultrakill/p/dedneves/BLOODLINK/), [Ultrakill PVP](https://thunderstore.io/c/ultrakill/p/Ultrakill_PVP/Ultrakill_PVP/) or [Jaket](https://github.com/xzxADIxzx/Join-and-kill-em-together), the selector lists the installed alternatives. Click one or use Tab and Enter. Click **PLAY WITHOUT THESE MODS**, press Esc or close the window to skip them all. The choice lasts until you quit. No files are moved or disabled.
+
+Detection uses BepInEx plugin IDs. The selector does not install or update mods, check their game-version support or make their networks compatible. If KillNet is absent, the selector does nothing.
 
 The startup menu defaults to English. It automatically switches to French for any French display language, including Canadian French. Under Proton it uses the display language reported by Wine.
 
-If there is no prompt, check that `KillNet.Selector.dll` is in the active profile's `BepInEx/patchers/` folder, outside `plugins/`. Without the selector, BepInEx skips this build of KillNet when it finds Polarite or Testrite.
+If there is no prompt, check that `KillNet.Selector.dll` is in the active profile's `BepInEx/patchers/` folder, outside `plugins/`. Without the selector, BepInEx skips this build of KillNet when it finds any listed alternative.
 
 ## Settings
 
